@@ -16,4 +16,3 @@ F1000header.png
 # Static figures included by the Rmd (not produced by the knit)
 !figures/GloscopePaperFig1.pdf
 !figures/Kang_crop3a.png
-!figures/gloscope-mds-1-subbatch.pdf
