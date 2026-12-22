@@ -1,0 +1,14 @@
+# Knit outputs
+figures/
+*.pdf
+*.tex
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+f1000_styles.sty
+F1000header.png
+.Rhistory
+.Rproj.user
+.DS_Store
