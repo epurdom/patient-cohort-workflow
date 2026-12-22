@@ -1961,8 +1961,8 @@ Traditionally, batch-correction methods in transcriptomic studies have been focu
 
 In many settings, the presumption is that all samples share the same set of underlying biological cell types, though they may occur at differing frequencies and have differing characteristics. For this reason, downstream analyses such as differential expression frequently assume a set of shared underlying cell types—not specific to the phenotypic differences—which forms a basis for comparing the phenotypes to find finer-grained distinctions. Practically, however, definitions of cell type are generally based on clustering of cells in a latent-dimensional space. As we mentioned before, these latent dimensions can be driven by phenotypic differences that occur only in a relatively small number of genes; if this is the case, the cells can be assigned into separate clusters by phenotype (or widely separated in latent space for cluster-free methods), undermining the ability to compare cells from similar cell types. The data of [@Kang:2018hc] of unstimulated  and IFN-$\beta$-stimulated PBMCs shows an extreme example of this situation, where stimulated and unstimulated cells  create distinct groupings of cells (Fig. \@ref(fig:Kang-Fig)). Our experience is that many datasets of patient cohorts, like our data example here, do not exhibit such extreme behavior, but there still can be subtle misclassifications of cells into the "wrong" cell type due to gene differences in the disease groupings. 
 
-```{r Kang-Fig, echo=FALSE,  eval=TRUE, fig.cap = 't-SNE representation of  unstimulated (blue) and stimulated (red) PBMCs, courtesy of \\cite{Kang:2018hc} (Figure 3a)'}
-knitr::include_graphics('figures/Kang_crop3a.png',auto_pdf = FALSE)
+```{r Kang-Fig, echo=FALSE,  eval=TRUE, fig.cap = 't-SNE representation of  unstimulated (blue) and stimulated (red) PBMCs, using the data of \\cite{Kang:2018hc} as provided in the {\\ttfamily muscData} Bioconductor package \\cite{muscData}.'}
+knitr::include_graphics('figures/Kang_tsne.png',auto_pdf = FALSE)
 ```
 
 For the above reason, we may *want* latent variables that reduce biological distinctions as well as technical artifacts to enable shared cell-type identification. The most frequent variable in patient-cohort studies used to guide batch corrections is the cell's sample identification. In principle, aligning all samples to one another, regardless of whether the differences are biological or technical, should reduce sample-level variation without requiring those sources to be specified *a priori* (or, for technical artifacts, even recognized in advance). In our SLE example, however, the earlier GloScope diagnostics suggest that Harmony using sample as the batch variable preserves more disease-state separation than the other Harmony choices while still reducing batch structure (Fig. \@ref(fig:gloscope-ci-Fig); see also Fig. \@ref(fig:gloscope-mds-batch-choices-Fig)). Other methods have been proposed to create latent variable spaces that more explicitly remove phenotypic differences between samples [@Madrigal:2024gm; @Ahlmann-Eltze:2025ja; @Wang2024.11.29.626057].
@@ -3748,11 +3748,11 @@ No competing interests were disclosed.
 
 # Grant information
 
-All authors were supported by NIH grant R01GM144493 for this work. E.P. is a Biohub San Francisco Investigator.
+All authors were supported in this work by NIH grant R01GM144493 (awarded to E.P.) . E.P. is a Biohub San Francisco Investigator.
 
 # Acknowledgments
 
-*AI Acknowledgement:* AI tools (Microsoft AI agent, Codex, ChatGPT, Claude) were used in this work for debugging, proofreading, generation of some plotting commands, and creation of the Zenodo and git repositories that accompany this work. 
+*AI Acknowledgement:* AI tools (Microsoft AI agent, Codex, ChatGPT, Claude Opus 5.5 and 5.6) were used in this work for debugging, proofreading, generation of some plotting commands, and creation of the Zenodo and git repositories that accompany this work. 
 
 
 ```{r tab-intermediate-files, echo=FALSE, eval=TRUE}
