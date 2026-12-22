@@ -918,7 +918,7 @@ p_managed <- ggplot(managed_df, aes(x = UMAP1, y = UMAP2, color = initial_cell_t
 p_flare
 p_managed
 ```
-```{r umap-sample-Fig, echo=FALSE, eval=TRUE, out.width="\\textwidth",  fig.show="hold",fig.cap = 'UMAP plots of representative samples from \\protect\\subref{fig:umap-sample-Fig-1} flare samples and \\protect\\subref{fig:umap-sample-Fig-2} managed samples. Cells are colored by initial clusters. Batch information is included in the panel titles. The full sample IDs corresponding to each numbered sample are listed below and are also provided in the Supplement for reference.',fig.subcap=c("Flare samples","Managed samples"),fig.ncol = 1}
+```{r umap-sample-Fig, echo=FALSE, eval=TRUE, out.width="\\textwidth",  fig.show="hold",fig.cap = 'UMAP plots of representative samples from \\protect\\subref{fig:umap-sample-Fig-1} flare samples and \\protect\\subref{fig:umap-sample-Fig-2} managed samples. Cells are colored by initial clusters.',fig.subcap=c("Flare samples","Managed samples"),fig.ncol = 1}
 knitr::include_graphics(
   c("figures/umap-sample-1.png","figures/umap-sample-2.png") ,auto_pdf = FALSE)
 ```
@@ -1057,7 +1057,7 @@ p_comp <- ggplot(comp_disease_pool_df, aes(x = disease_state, y = proportion, fi
 p_comp
 ```
 
-```{r composition-barplot-disease-Fig, echo=FALSE, eval=TRUE,  fig.cap = 'Cluster composition barplots of cells pooled across all samples for each of the different disease conditions'}
+```{r composition-barplot-disease-Fig, echo=FALSE, eval=TRUE,  fig.cap = 'Cluster composition barplots of cells pooled across all samples within each disease condition.'}
 knitr::include_graphics('figures/composition-barplot-disease-1.png',auto_pdf = FALSE)
 ```
 
@@ -1164,7 +1164,7 @@ p_focus <- ggplot(target_df, aes(x = sample_label,
         legend.position = "right")
 p_focus
 ```
-```{r composition-lineplot-Fig, echo=FALSE, eval=TRUE, out.width=".5\\textwidth",fig.cap = 'Cluster composition lineplots for Clusters 14 and 16 of the same 10 random samples (5 flare, 5 managed)'}
+```{r composition-lineplot-Fig, echo=FALSE, eval=TRUE, out.width=".5\\textwidth",fig.cap = 'Cluster composition lineplots for Clusters 14 and 16. Shown are the same 10 random samples (5 flare, 5 managed).'}
 knitr::include_graphics('figures/composition-lineplot-1.pdf',auto_pdf = FALSE)
 ```
 
@@ -1421,7 +1421,7 @@ p_umap_batch4 <- ggplot(umap_batch4, aes(UMAP1, UMAP2, color = initial_cell_type
 p_umap_batch4
 ```
 
-```{r umap-batch-Fig, echo=FALSE, out.width="\\textwidth", eval=TRUE, fig.cap = 'UMAP plot of the dataset separated by the four known different Processing Cohorts, and further separation into the subbatches of Batch 4 identified by GloScope', fig.subcap=c("Known sequencing batches","GloScope-identified subbatches"),fig.ncol = 1}
+```{r umap-batch-Fig, echo=FALSE, out.width="\\textwidth", eval=TRUE, fig.cap = 'UMAP plots of the dataset separated by batch. The dataset is separated by the four known Processing Cohorts, with further separation into the subbatches of Batch 4 identified by GloScope.', fig.subcap=c("Known sequencing batches","GloScope-identified subbatches"),fig.ncol = 1}
 knitr::include_graphics(c('figures/umap-batch-1.png','figures/umap-batch4-1.png'),auto_pdf = FALSE)
 ```
 
@@ -1521,7 +1521,7 @@ p_comp_batch4 <- plot_sample_composition(
 p_comp_batch4
 ```
 
-```{r composition-batch4-Fig, echo=FALSE, out.width="\\textwidth", eval=TRUE, fig.cap = 'Composition barplots of individual samples of the dataset separated by the four known different Processing Cohorts, and further separation into the subbatches of Batch 4 identified by GloScope', fig.subcap=c("Known sequencing batches","GloScope-identified subbatches"),fig.ncol = 1}
+```{r composition-batch4-Fig, echo=FALSE, out.width="\\textwidth", eval=TRUE, fig.cap = 'Composition barplots of individual samples separated by batch. Samples are separated by the four known Processing Cohorts, with further separation into the subbatches of Batch 4 identified by GloScope.', fig.subcap=c("Known sequencing batches","GloScope-identified subbatches"),fig.ncol = 1}
 knitr::include_graphics(c('figures/composition-barplot-batch-perSample-1.png','figures/composition-batch4-1.png'),auto_pdf = FALSE)
 ```
 
@@ -1961,7 +1961,7 @@ Traditionally, batch-correction methods in transcriptomic studies have been focu
 
 In many settings, the presumption is that all samples share the same set of underlying biological cell types, though they may occur at differing frequencies and have differing characteristics. For this reason, downstream analyses such as differential expression frequently assume a set of shared underlying cell types—not specific to the phenotypic differences—which forms a basis for comparing the phenotypes to find finer-grained distinctions. Practically, however, definitions of cell type are generally based on clustering of cells in a latent-dimensional space. As we mentioned before, these latent dimensions can be driven by phenotypic differences that occur only in a relatively small number of genes; if this is the case, the cells can be assigned into separate clusters by phenotype (or widely separated in latent space for cluster-free methods), undermining the ability to compare cells from similar cell types. The data of [@Kang:2018hc] of unstimulated  and IFN-$\beta$-stimulated PBMCs shows an extreme example of this situation, where stimulated and unstimulated cells  create distinct groupings of cells (Fig. \@ref(fig:Kang-Fig)). Our experience is that many datasets of patient cohorts, like our data example here, do not exhibit such extreme behavior, but there still can be subtle misclassifications of cells into the "wrong" cell type due to gene differences in the disease groupings. 
 
-```{r Kang-Fig, echo=FALSE,  eval=TRUE, fig.cap = 't-SNE representation of  unstimulated (blue) and stimulated (red) PBMCs, using the data of \\cite{Kang:2018hc} as provided in the {\\ttfamily muscData} Bioconductor package \\cite{muscData}.'}
+```{r Kang-Fig, echo=FALSE,  eval=TRUE, fig.cap = 't-SNE representation of unstimulated (blue) and stimulated (red) PBMCs. Data are from \\cite{Kang:2018hc}, as provided in the {\\ttfamily muscData} Bioconductor package \\cite{muscData}.'}
 knitr::include_graphics('figures/Kang_tsne.png',auto_pdf = FALSE)
 ```
 
@@ -2013,7 +2013,7 @@ message("UMAP (Harmony-based) done.")
 
 To make comparisons interpretable, we align the Harmony-based clusters to the author-provided cell types by constructing a cross-tabulation between the two label systems. This is a *post hoc* mapping for interpretation only; it does not change the clustering assignments.
 
-We align Harmony clusters to author labels using a simple majority-vote crosswalk: for each Harmony cluster, we identify the author cell type with the largest within-cluster proportion. This mapping is used only for interpretation and naming, not for re-clustering.
+We align Harmony clusters to author labels using a simple majority-vote crosswalk: for each Harmony cluster, we identify the author cell type with the largest within-cluster proportion. This mapping is used only for interpretation and naming, not for re-clustering. Tables \@ref(tab:cluster-alignment-majority-vote-table) and \@ref(tab:cluster-alignment-conversion-table) show the final mapping of the author clusters and our *de novo* clusters. 
 
 ```{r cluster-alignment-summary, echo=FALSE}
 alignment_df <- as.data.frame(colData(sce_object)) %>%
@@ -2030,7 +2030,7 @@ align_heatmap_df <- alignment_df %>%
   dplyr::ungroup()
 ```
 
-We can visualize these values with a heatmap showing the proportion of cells in each of our Harmony clusters that are in each of the authors' clusters.
+We can visualize these values with a heatmap showing the proportion of cells in each of our Harmony clusters that are in each of the authors' clusters (Fig. \@ref(fig:cluster-alignment-heatmap-Fig)).
 
 ```{r cluster-alignment-heatmap, fig.show='hide', eval=evalPlotCode, dev='png', fig.width=figWidth, fig.height=0.75*figHeight}
 p_align <- ggplot(
@@ -2394,7 +2394,7 @@ sig <- rownames(res)[res$reject]
 sig
 ```
 
-LinDA also provides plotting functionality through `linda.plot`.
+LinDA also provides plotting functionality through `linda.plot` (Fig. \@ref(fig:linda-Fig)).
 
 ```{r linda-create-plots}
 plots <- linda.plot(
@@ -2925,7 +2925,7 @@ knitr::include_graphics('figures/n-DE-cell-type-1.png', auto_pdf = FALSE)
 
 We should also consider that these clusters have very different numbers of cells. 
 Indeed, clusters with larger numbers of cells are likely to have greater statistical power to detect differences.
-We can examine the relationship between the number of DE genes identified per cell type and the number of cells in that cell type.
+We can examine the relationship between the number of DE genes identified per cell type and the number of cells in that cell type (Fig. \@ref(fig:n-DE-cells-vs-DEgenes-Fig)).
 
 ```{r n-DE-cells-vs-DEgenes, eval=evalPlotCode, fig.show='hide', echo=TRUE, dev='png', fig.width=1.2*figWidth}
 n_de_05 <- de_summary_df[2, -ncol(de_summary_df)]
@@ -2948,7 +2948,7 @@ ggplot(cor_data, aes(x = Num_Cells, y = Num_DE_Genes, color = Harmony_Cluster)) 
   "\nP-value: ", signif(cor_test_res$p.value, 2)), 
   hjust = 1.1, vjust = 1.1)
 ```
-```{r n-DE-cells-vs-DEgenes-Fig, echo=FALSE, eval=TRUE, fig.cap = "Correlation between number of cells in a cell type and number of DE genes identified at FDR < 0.05."}
+```{r n-DE-cells-vs-DEgenes-Fig, echo=FALSE, eval=TRUE, fig.cap = "Correlation between number of cells and number of DE genes per cell type. DE genes were identified at FDR < 0.05."}
 knitr::include_graphics('figures/n-DE-cells-vs-DEgenes-1.png', auto_pdf = FALSE)
 ```
 These results show a high correlation (Spearman $\rho$ = 0.93, p-value < 1e-2) which might not be a desirable effect. 
@@ -3034,7 +3034,7 @@ length(intersect(genes_DE_harmony_global, genes_DE_cell_type_global))
 The number of found DE genes in at least one cluster is lower (1947 vs 3194), and most of the DE genes found with the Harmony clusters are also found using the author cell-type clusters (87% overlap w.r.t. Harmony found DE genes).
 This might be due to the fact that the Harmony clusters are smaller in terms of number of cells, and thus the downstream DE analysis is less powerful.
 
-Another interesting analysis is to look at the distribution of the number of DE clusters per gene.
+Another interesting analysis is to look at the distribution of the number of DE clusters per gene (Fig. \@ref(fig:n-cluster-per-DEg-Fig)).
 ```{r n-cluster-per-DEg, fig.show='hide', eval=evalPlotCode, dev='png', fig.width=6, fig.height=4}
 n_de_clusters <- table(table(all_results$gene[all_results$p_adj.glb < 0.05]))
 barplot(
@@ -3218,7 +3218,7 @@ augur_res <- readRDS(getRunResultPath("augur_results_cluster_harmony_aligned.rds
 ```
 
 The most relevant output from Augur is the mean AUC, calculated per cluster.
-We can visualize it using an Augur built-in function.
+We can visualize it using an Augur built-in function (Fig. \@ref(fig:augur-viz)).
 ```{r augur_lollipop, warning=FALSE, fig.show='hide', eval=evalPlotCode, dev='pdf', fig.width=0.5*figWidth, fig.height=0.5*figHeight}
 plot_lollipop(augur_res)
 ```
@@ -3359,7 +3359,7 @@ In other words, we see what would be the expected gene fold-change if we could o
 Also, the black contour shows the neighborhood of cells where this gene is found DE between the two conditions.
 We see that the selected gene seems to be up-regulated in most cells across the UMAP coordinates, which might indicate that it is a global marker of that condition that is not very cell-type-specific.
 
-We can have a sense of the specificity of the DE neighborhoods found by Lemur by looking at the distribution of the proportion of cells in each DE neighborhood among all cells in the dataset.
+We can have a sense of the specificity of the DE neighborhoods found by Lemur by looking at the distribution of the proportion of cells in each DE neighborhood among all cells in the dataset (Fig. \@ref(fig:lemur-specificity-analysis-Fig)).
 ```{r lemur-specificity-analysis, eval=subset_data && evalPlotCode, fig.show='hide', dev='png', echo=TRUE}
 prop_cells_df <- data.frame(
   prop_cells = n_cells_nbh_sign$n_cells[n_cells_nbh_sign$adj_pval < 0.05] / ncol(sce_sub)
@@ -3378,7 +3378,7 @@ ggplot(prop_cells_df, aes(x = prop_cells)) +
   )
 ```
 
-```{r lemur-specificity-analysis-Fig, echo=FALSE, eval=TRUE, fig.cap = "Distribution of the proportion of cells in DE neighborhoods among all cells in the dataset, only for DE genes with FDR < 0.01. Green vertical lines indicate the 25th and 75th percentiles, while the red line indicates the median."}
+```{r lemur-specificity-analysis-Fig, echo=FALSE, eval=TRUE, fig.cap = "Distribution of the proportion of cells in DE neighborhoods among all cells. Only DE genes with FDR < 0.01 are included. Green vertical lines indicate the 25th and 75th percentiles, while the red line indicates the median."}
 knitr::include_graphics('figures/lemur-specificity-analysis-1.png', auto_pdf = FALSE)
 ```
 We observe that the vast majority of the DE neighborhoods found by Lemur are relatively large as they include the majority of cells of the dataset. This either indicates that the found DE neighborhoods are not very specific to a particular cell type, or that Lemur struggles to estimate precisely the DE neighborhoods.
@@ -3574,7 +3574,7 @@ saveRDS(list(genes_DE = genes_DE_miloDE_filter10, summary = milode_filter10_summ
 A total of 4057 genes were found DE in at least one neighborhood, which is fewer than Lemur (4732) but substantially higher than the Harmony cluster-based analysis (1947). However, the comparison is sensitive to the choice of filtering, which as we mentioned previously is much less stringent in MiloDE than that of the `pbDS` used for the cluster-based analysis. With similar filters to `pbDS`, MiloDE finds only 910 genes; about 60% of the 4057 genes originally found DE by MiloDE are genes affected by the more stringent filtering and are no longer tested in their original DE neighborhoods (code not shown). It is unclear that applying the same filter to the much smaller neighborhoods of MiloDE is the correct choice, making it difficult to compare. More broadly, all three of these methods have quite different objectives, and comparison of overall quantities is problematic.
 
 MiloDE provides a tool to visualize node-wise attributes on the neighborhood graph. 
-We can use it to visualize the number of DE genes per neighborhood with our own adjusted p-values.
+We can use it to visualize the number of DE genes per neighborhood with our own adjusted p-values (Fig. \@ref(fig:milode-fig-n-de)).
 ```{r milode-n-de, echo = TRUE, fig.show='hide', eval = evalPlotCode, dev='png', message=FALSE}
 require(ggraph)
 require(ggpubr)
@@ -3593,7 +3593,7 @@ knitr::include_graphics('figures/milode-n-de-1.png', auto_pdf = FALSE)
 
 We clearly see that some neighborhoods have a much higher number of DE genes than others, indicating that perhaps these neighborhoods are more affected by the disease state.
 
-We can also visualize the adjusted p-values and log-fold changes for a specific gene across neighborhoods.
+We can also visualize the adjusted p-values and log-fold changes for a specific gene across neighborhoods (Fig. \@ref(fig:milode-fig-gene-sel)).
 We will use the same gene used with Lemur example for comparison.
 ```{r milode-sel-gene, echo = TRUE, fig.show='hide', eval = evalPlotCode, dev='png', fig.width=figWidth, message=FALSE}
 stat_de_magnitude$sel_gene_logadjpval <- -log10(assay(de_stat, "pval_corrected_across_genes")[sel_gene, ])
@@ -3609,7 +3609,7 @@ plot_milo_by_single_metric(sce_milo_de, stat_de_magnitude, colour_by = "sel_gene
   scale_fill_gradient2(name = "logFC", low = "blue", mid = "white", high = "red", midpoint = 0) +
   ggtitle(paste0("MiloDE logFC for ", sel_gene))
 ```
-```{r milode-fig-gene-sel, echo=FALSE, eval=TRUE, fig.cap = 'MiloDE graph visualization of -log10 adjusted p-values and log-fold changes for gene GLRX on Harmony-based UMAP plot. Grey neighborhoods are those where GLRX was not tested because of filtering.', fig.subcap=c('-log10 adjusted p-values', 'log-fold changes'), fig.ncol=1}
+```{r milode-fig-gene-sel, echo=FALSE, eval=TRUE, fig.cap = 'MiloDE results for gene GLRX visualized on the Harmony-based UMAP plot. Neighborhoods are colored by -log10 adjusted p-values and log-fold changes. Grey neighborhoods are those where GLRX was not tested because of filtering.', fig.subcap=c('-log10 adjusted p-values', 'log-fold changes'), fig.ncol=1}
 knitr::include_graphics(c('figures/milode-sel-gene-1.png','figures/milode-sel-gene-2.png'), auto_pdf = FALSE)
 ```
 
