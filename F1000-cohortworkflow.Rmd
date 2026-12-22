@@ -1,16 +1,20 @@
 ---
 title: "Analysis of scRNA-seq Data from Patient Cohorts"
 author: 
-  - name: Keying Kuang
-    affiliation: Division of Biostatistics, School of Public Health, UC Berkeley
-  - name: Lucas Etourneau
-    affiliation: Department of Statistics, UC Berkeley
-  - name: Elizabeth Purdom
-    affiliation: Department of Statistics, UC Berkeley
+  - Keying Kuang^[Division of Biostatistics, School of Public Health, UC Berkeley]
+  - Lucas Etourneau^[Department of Statistics, UC Berkeley]
+  - Elizabeth Purdom\footnotemark[2]
 abstract: Single-cell RNA sequencing (scRNA-seq) provides unique opportunities to analyze cellular heterogeneity at single-cell resolution. Increasingly, studies are examining cell populations across multiple samples to understand their impact on sample phenotypes. However, analyzing single-cell data at the sample level presents statistical and computational challenges, including variability in cell numbers per sample, high dimensionality, and subtle between-sample differences—where variation may stem from expression shifts within clusters or compositional changes across populations. Addressing these challenges requires specialized approaches. Here, we review best practices for addressing key analysis challenges in cohort-level single-cell studies, including visualizing single-cell data at the sample level in large cohorts, assessing and correcting batch effects when integrating datasets, and evaluating differential gene expression across patient groups.
 keywords: scRNA-seq, sample-level analysis, batch effect, clustering, workflow
 bibliography: scSample.bib
-output: BiocWorkflowTools::f1000_article
+output:
+  bookdown::pdf_document2:
+    toc: false
+    number_sections: false
+    citation_package: natbib
+biblio-style: unsrtnat
+natbiboptions: numbers
+geometry: margin=1in
 header-includes:
   - \usepackage{fvextra}
   - \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
@@ -19,8 +23,21 @@ header-includes:
   - \let\oldtexttt\texttt
   - \renewcommand{\texttt}[1]{\oldtexttt{\seqsplit{#1}}}
   - \usepackage{seqsplit}
+  - \usepackage{subfig}
+  - |
+    ```{=latex}
+    % Keep subfigure labels working when amsmath/LaTeX reset \label inside boxes
+    \makeatletter
+    \AddToHook{begindocument/end}{%
+      \let\subfigfix@ltxlabel\ltx@label
+      \def\ltx@label{\ifx\sf@oldlabel\@undefined
+        \expandafter\subfigfix@ltxlabel\else
+        \let\ltx@label\subfigfix@ltxlabel\let\sf@oldlabel\subfigfix@ltxlabel
+        \expandafter\subfloat@label\fi}}
+    \makeatother
+    ```
 ---
-<!-- output:  pdf_document-->
+**Keywords:** scRNA-seq, sample-level analysis, batch effect, clustering, workflow
 
 
 # Introduction
@@ -247,9 +264,9 @@ if (!dir.exists(output_results_dir)) {
 figWidth<-6
 figHeight<-6
 require(formatR)
-knitr::opts_chunk$set(fig.width = figWidth, 
+knitr::opts_chunk$set(fig.width = figWidth, dpi = 300, 
                       fig.height = figHeight, 
-                      fig.path="figures/", dev='pdf',
+                      fig.path="figures/", dev='pdf', fig.align="center",
                       eval=!laptopOnly,
                       tidy = TRUE,
 
@@ -306,7 +323,7 @@ analysisPackages<-c(
 The following packages are needed only to compile the R Markdown document:
 
 ```{r defineCompilePackages}
-compilePackages<-c("BiocStyle","BiocWorkflowTools","formatR","kableExtra","knitr","magick")
+compilePackages<-c("bookdown","formatR","kableExtra","knitr")
 ```
 
 All of these packages can be installed in R using the following code (this chunk is not run by default, `eval=FALSE`):
@@ -508,7 +525,8 @@ recordTime <- function(pt, step, save_path = timing_file) {
   }
 
   if (nrow(timingMatrix) == 0) {
-    cat("Timing log path: ", save_path, "\n", sep = "")
+    # To the console/knit log only, not the knitted document
+    cat("Timing log path: ", save_path, "\n", sep = "", file = stderr())
   }
 
   elapsed_sec <- unname(pt["elapsed"])
@@ -701,7 +719,7 @@ cell_panel <- (p1 | p2 | p3) + plot_layout(guides = "collect") & theme(legend.po
 
 We can plot boxplots of these values, with the individual samples as individual points. We separate them by disease state and Processing Cohort, to see systematic differences.
 
-```{r qc-plots-sample, fig.show='hide', eval=evalPlotCode, dev='pdf',fig.width=1.5*figWidth, fig.height=figHeight}
+```{r qc-plots-sample, fig.show='hide', eval=evalPlotCode, dev='pdf',fig.width=figWidth, fig.height=0.75*figHeight}
 set.seed(123)
 #---
 # Boxplots of sample-level QC measures
@@ -767,6 +785,7 @@ p <- ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = initial_cell_type)) +
   geom_point(size = 0.2, alpha = 0.6) +
   scale_color_manual(values = bigPalette) +
   labs(title = "UMAP colored by initial clustering",
+       x = "UMAP 1", y = "UMAP 2",
        color = legend_initial_cluster) +
   theme(legend.position = "right") +
   legend_theme
@@ -872,7 +891,7 @@ managed_df <- umap_df %>%
 
 Now that we have identified those samples, we will create a separate UMAP for each sample (Fig. \@ref(fig:umap-sample-Fig)); again, the coordinates have been calculated on all cells, but we subset to just the cells in each sample. 
 
-```{r umap-sample, fig.show='hide', fig.width=4*figWidth, eval=evalPlotCode, dev='png'}
+```{r umap-sample, fig.show='hide', fig.width=2*figWidth, eval=evalPlotCode, dev='png'}
 # Faceted plot by disease state
 p_flare <- ggplot(flare_df, aes(x = UMAP1, y = UMAP2, color = initial_cell_type)) + geom_point(size = 0.3, alpha = 0.6) +
   scale_color_manual(values = bigPalette) +
@@ -911,7 +930,7 @@ The per-sample visualizations (Fig. \@ref(fig:umap-sample-Fig)) highlight the co
 
 To address this, we generate 2D density plots for each sample to better visualize cluster concentration across the UMAP (Fig. \@ref(fig:umap-sample-density-Fig)).
 
-```{r umap-sample-density, fig.width=4*figWidth, fig.show='hide', eval=evalPlotCode, dev='png', warning=FALSE, message=FALSE}
+```{r umap-sample-density, fig.width=2*figWidth, fig.show='hide', eval=evalPlotCode, dev='png', warning=FALSE, message=FALSE}
 xlims <- range(flare_df$UMAP1, na.rm = TRUE) 
 ylims <- range(flare_df$UMAP2, na.rm = TRUE)
 p_flare_density <- ggplot(flare_df, aes(x = UMAP1, y = UMAP2)) + geom_density_2d_filled(aes(fill = after_stat(level)), contour_var = "density", n = 100, adjust = 1) +
@@ -1330,7 +1349,7 @@ If we focus on just the samples in these subbatches, we can use some of the earl
 
 We first create a UMAP plot of the samples divided by batch (Fig. \@ref(fig:umap-batch-Fig)\subref{fig:umap-batch-Fig-1}). 
 
-```{r umap-batch, fig.show='hide',fig.width=4*figWidth, eval=evalPlotCode, dev='png' }
+```{r umap-batch, fig.show='hide',fig.width=2*figWidth, eval=evalPlotCode, dev='png' }
 p_batch <- ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = initial_cell_type)) +
   geom_point(size = 0.3, alpha = 0.6) +
   scale_color_manual(values = bigPalette) +
@@ -1382,7 +1401,7 @@ umap_batch4 <- umap_with_batch %>%
 
 Now that we have identified them, we can plot UMAP of the cells divided by these subbatches (Fig. \@ref(fig:umap-batch-Fig)\subref{fig:umap-batch-Fig-2}). 
 
-```{r umap-batch4, fig.show='hide', eval=evalPlotCode, dev='png',fig.width=3*figWidth}
+```{r umap-batch4, fig.show='hide', eval=evalPlotCode, dev='png',fig.width=1.5*figWidth}
 # Step 4: Faceted UMAP plots
 p_umap_batch4 <- ggplot(umap_batch4, aes(UMAP1, UMAP2, color = initial_cell_type)) +
   geom_point(size = 0.3, alpha = 0.6) +
@@ -1411,7 +1430,7 @@ The UMAP divided by batch  (Fig. \@ref(fig:umap-batch-Fig)) mainly identifies a 
 We can similarly plot our compositional data into different batches. 
 
 
-```{r composition-barplot-batch-perSample, eval=evalPlotCode, fig.show='hide', dev='png', fig.width=3*figWidth }
+```{r composition-barplot-batch-perSample, eval=evalPlotCode, fig.show='hide', dev='png', fig.width=2*figWidth }
 # Shared helper to compute sample-level composition and optionally attach facet variable.
 compute_sample_composition <- function(df, facet_var = NULL) {
   comp_df <- df %>%
@@ -1515,7 +1534,7 @@ In general, plotting composition plots of all individual samples is only informa
 
 However, GloScope captures more than just cluster representation. Indeed, if we use our density UMAP plots (Fig. \@ref(fig:umap-batch-density-Fig), code similar to above and not shown), we can see that between subbatches 4.2 and 4.3 there is at least a slight variation in the placement of clusters, roughly corresponding to Cluster 2.
 
-```{r umap-batch-density, results="hide", fig.width=4*figWidth, fig.show='hide', eval=evalPlotCode, dev='png'}
+```{r umap-batch-density, results="hide", fig.width=2*figWidth, fig.show='hide', eval=evalPlotCode, dev='png', message=FALSE}
 # Create density UMAP plots for all batches
 xlims <- range(umap_df$UMAP1, na.rm = TRUE) 
 ylims <- range(umap_df$UMAP2, na.rm = TRUE)
@@ -1533,7 +1552,7 @@ p_batch_density <- ggplot(umap_df, aes(x = UMAP1, y = UMAP2)) + geom_density_2d_
   ) 
 p_batch_density
 ```
-```{r umap-batch4-density, results="hide", fig.width=3*figWidth, fig.show='hide', eval=evalPlotCode, dev='png'}
+```{r umap-batch4-density, results="hide", fig.width=1.5*figWidth, fig.show='hide', eval=evalPlotCode, dev='png', message=FALSE}
 # Create density UMAP plots for all subbatches
 xlims <- range(umap_batch4$UMAP1, na.rm = TRUE) 
 ylims <- range(umap_batch4$UMAP2, na.rm = TRUE)
@@ -2013,7 +2032,7 @@ align_heatmap_df <- alignment_df %>%
 
 We can visualize these values with a heatmap showing the proportion of cells in each of our Harmony clusters that are in each of the authors' clusters.
 
-```{r cluster-alignment-heatmap, fig.show='hide', eval=evalPlotCode, dev='png', fig.width=2*figWidth}
+```{r cluster-alignment-heatmap, fig.show='hide', eval=evalPlotCode, dev='png', fig.width=figWidth, fig.height=0.75*figHeight}
 p_align <- ggplot(
   align_heatmap_df,
   aes(x = cluster_harmony, y = author_cell_type, fill = prop_in_harmony)
@@ -2029,7 +2048,7 @@ p_align <- ggplot(
 p_align
 ```
 
-```{r cluster-alignment-heatmap-Fig, echo=FALSE, eval=TRUE, fig.cap = 'Cross-tabulation heatmap for author-provided cell types and Harmony clusters. Colors show, for each Harmony cluster, the proportion of cells assigned to each author-defined cell type.'}
+```{r cluster-alignment-heatmap-Fig, echo=FALSE, eval=TRUE, out.width="0.7\\textwidth", fig.cap = 'Cross-tabulation heatmap for author-provided cell types and Harmony clusters. Colors show, for each Harmony cluster, the proportion of cells assigned to each author-defined cell type.'}
 knitr::include_graphics('figures/cluster-alignment-heatmap-1.png', auto_pdf = FALSE)
 ```
 
@@ -2158,6 +2177,7 @@ p <- ggplot(umap_df_harmony, aes(x = UMAP1, y = UMAP2, color = author_cell_type)
   geom_point(size = 0.2, alpha = 0.6) +
   scale_color_manual(values = bigPalette) +
   labs(title = "UMAP by author-provided clustering",
+       x = "UMAP 1", y = "UMAP 2",
        color = legend_author_cell_type) +
   umap_theme +
   theme(
@@ -2176,6 +2196,7 @@ p <- ggplot(umap_df_harmony, aes(x = UMAP1, y = UMAP2, color = cluster_harmony_a
   geom_point(size = 0.2, alpha = 0.6) +
   scale_color_manual(values = bigPalette) +
   labs(title = "UMAP by aligned Harmony clustering",
+       x = "UMAP 1", y = "UMAP 2",
        color = "Aligned Harmony") +
   umap_theme +
   theme(
@@ -2197,7 +2218,7 @@ We can see that the *de novo* clusters found are more fine-grained than those pr
 
 We can also compare the composition of these cell types in the samples. 
 
-```{r composition-author-celltype, fig.show="hide",eval=evalPlotCode, fig.show='hide', dev='png' , fig.width=3*figWidth}
+```{r composition-author-celltype, fig.show="hide",eval=evalPlotCode, fig.show='hide', dev='png' , fig.width=2*figWidth, fig.height=0.75*figHeight}
 # Repeat code for composition, but now use the author-given cell-type definitions:
 comp_ind_final_df <- umap_df_harmony %>%
   group_by(final_sample, author_cell_type) %>%
@@ -2227,7 +2248,7 @@ p_comp <- ggplot(comp_ind_final_df, aes(x = final_sample, y = proportion, fill =
 p_comp
 ```
 
-```{r composition-harmony-celltype, fig.show="hide",eval=evalPlotCode, fig.show='hide', dev='png' , fig.width=3*figWidth}
+```{r composition-harmony-celltype, fig.show="hide",eval=evalPlotCode, fig.show='hide', dev='png' , fig.width=2*figWidth, fig.height=0.75*figHeight}
 # Repeat code for composition, but now use the author-given cell-type definitions:
 comp_ind_final_df <- umap_df_harmony %>%
   group_by(final_sample, cluster_harmony_aligned) %>%
@@ -2684,14 +2705,15 @@ recordTime(proc.time() - begtime, "Milo DA test")
 Milo provides a plotting command that plots the log-fold changes of the neighborhoods on the UMAP embedding, highlighting significant neighborhoods at a chosen FDR level (here 0.05). This allows us to visualize where in the embedding space the significant shifts in abundance are occurring. The non-significant neighborhoods are plotted with a lower alpha to provide context for the significant ones.
 We can also plot the neighborhood graph colored by the cluster labels to visualize how the neighborhoods relate to the clusters.
 
-```{r milo-plot, fig.show="hide", eval=evalPlotCode, dev='pdf', fig.width=figWidth}
+```{r milo-plot, fig.show="hide", eval=evalPlotCode, dev='pdf', fig.width=figWidth, message=FALSE}
 p_milo_da <- plotNhoodGraphDA(
   milo.obj,
   da.results,
   layout = "UMAP_harmony",
   alpha = 0.05,
   highlight.da = 0.4
-)
+) +
+  scale_fill_gradient2(name = "logFC", low = "blue", mid = "white", high = "red", midpoint = 0)
 p_milo_clusters <- plotNhoodGraph(milo.obj, layout = "UMAP_harmony", colour_by = "cluster_harmony_aligned") + 
   guides(
     size = "none",
@@ -2893,8 +2915,7 @@ order_cell_type <- order(as.integer(de_summary_df[2,-ncol(de_summary_df)]), decr
 de_summary_melt$Cell_Type <- factor(de_summary_melt$Cell_Type, levels = colnames(de_summary_df)[order_cell_type])
 ggplot(de_summary_melt, aes(x = Cell_Type, y = Num_DE_Genes, fill = FDR)) +
   geom_bar(stat = "identity", position = "dodge") +
-  labs(title = "Number of DE Genes per Cell Type at Different FDR Thresholds",
-       x = "Cell Type",
+  labs(x = "Cell Type",
        y = "Number of DE Genes") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
@@ -2918,8 +2939,7 @@ cor_test_res <- cor.test(cor_data$Num_Cells, cor_data$Num_DE_Genes, method = "sp
 ggplot(cor_data, aes(x = Num_Cells, y = Num_DE_Genes, color = Harmony_Cluster)) +
   geom_point(size = 3) +
   geom_smooth(method = "lm", se = FALSE, color = "black") +
-  labs(title = "Correlation between Number of Cells and DE Genes (FDR < 0.05)",
-       x = "Number of Cells in Cluster",
+  labs(x = "Number of Cells in Cluster",
        y = "Number of DE Genes") +
   theme(legend.title = element_blank()) +
   annotate("text", x = 40000, y = Inf, 
@@ -2936,7 +2956,7 @@ Indeed, we might lack power to detect differences in smaller clusters, and thus 
 
 We can compare these results with those obtained with the Harmony-corrected clusters (Fig. \@ref(fig:n-DE-Fig)); we do not show the code here, as it is a duplicate of the above, but can be found in the R Markdown file. 
 
-```{r n-DE-cluster, echo=FALSE, fig.show='hide', message=FALSE, results='hide', eval=evalPlotCode, dev='png', fig.width=1.2*figWidth}
+```{r n-DE-cluster, echo=FALSE, fig.show='hide', message=FALSE, results='hide', eval=evalPlotCode, dev='png', fig.width=0.9*figWidth, fig.height=0.8*figHeight}
 colData(sce_sub)$cluster_id <- colData(sce_sub)$cluster_harmony_aligned
 pseudobulk <- muscat::aggregateData(
   sce_sub,
@@ -2973,9 +2993,8 @@ order_cell_type <- order(as.integer(de_summary_df[2,-ncol(de_summary_df)]), decr
 de_summary_melt$Cell_Type <- factor(de_summary_melt$Cell_Type, levels = colnames(de_summary_df)[order_cell_type])
 ggplot(de_summary_melt, aes(x = Cell_Type, y = Num_DE_Genes, fill = FDR)) +
   geom_bar(stat = "identity", position = "dodge") +
-  theme_bw() +
-  labs(title = "Number of DE Genes per cluster at Different FDR Thresholds",
-       x = "Harmony clusters",
+  theme_bw(base_size = 14) +
+  labs(x = "Harmony clusters",
        y = "Number of DE Genes") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 n_de_05 <- de_summary_df[2, -ncol(de_summary_df)]
@@ -2989,17 +3008,16 @@ cor_test_res <- cor.test(cor_data$Num_Cells, cor_data$Num_DE_Genes, method = "sp
 ggplot(cor_data, aes(x = Num_Cells, y = Num_DE_Genes, color = Harmony_Cluster)) +
   geom_point(size = 3) +
   geom_smooth(method = "lm", se = FALSE, color = "black") +
-  labs(title = "Correlation between Number of Cells and DE Genes (FDR < 0.05)",
-       x = "Number of Cells in Cluster",
+  labs(x = "Number of Cells in Cluster",
        y = "Number of DE Genes") +
   theme(legend.title = element_blank()) +
-  annotate("text", x = 20000, y = Inf, 
+  annotate("text", x = Inf, y = 150, 
   label = paste0("Spearman Rho: ", 
   round(cor_test_res$estimate, 2), 
   "\nP-value: ", signif(cor_test_res$p.value, 2)), 
-  hjust = 1.1, vjust = 1.1)
+  hjust = 1.1, vjust = 0.5)
 ```
-```{r n-DE-Fig, echo=FALSE, eval=TRUE, fig.cap = 'Number of DE genes per Harmony cluster.',fig.subcap=c("Number of DE genes per cluster at different FDR levels", "Correlation between number of cells and number of DE genes per cluster")}
+```{r n-DE-Fig, echo=FALSE, eval=TRUE, fig.cap = 'Number of DE genes per Harmony cluster.',fig.subcap=c("Number of DE genes per cluster at different FDR levels", "Correlation between number of cells and number of DE genes per cluster (FDR $<$ 0.05)")}
 knitr::include_graphics(c('figures/n-DE-cluster-1.png','figures/n-DE-cluster-2.png'), auto_pdf = FALSE)
 ```
 
@@ -3201,7 +3219,7 @@ augur_res <- readRDS(getRunResultPath("augur_results_cluster_harmony_aligned.rds
 
 The most relevant output from Augur is the mean AUC, calculated per cluster.
 We can visualize it using an Augur built-in function.
-```{r augur_lollipop, warning=FALSE, fig.show='hide', eval=evalPlotCode, dev='pdf', fig.width=1.4*figWidth, fig.height=1.4*figHeight}
+```{r augur_lollipop, warning=FALSE, fig.show='hide', eval=evalPlotCode, dev='pdf', fig.width=0.5*figWidth, fig.height=0.5*figHeight}
 plot_lollipop(augur_res)
 ```
 ```{r augur-viz, echo=FALSE, eval=TRUE, fig.cap='AUCs per cluster for phenotype classification computed by Augur'}
@@ -3330,7 +3348,7 @@ tibble(umap = umap) %>%
     scale_color_gradient2(low = "blue", mid = "white", high = "red", midpoint = 0) +
     geom_density2d(data = neighborhood_coordinates, breaks = 0.5, 
                    contour_var = "ndensity", color = "black") +
-    labs(title = paste0("DE map for ", sel_gene))
+    labs(title = paste0("DE map for ", sel_gene), x = "UMAP 1", y = "UMAP 2")
 ```
 ```{r lemur-viz-Fig, echo=FALSE, eval=TRUE, fig.cap = paste0("Visualization of Lemur DE gene ", "ASAH1", " on Harmony-based UMAP plot, with neighborhood boundary overlaid.")}
 knitr::include_graphics('figures/lemur-viz-1.png', auto_pdf = FALSE)
@@ -3355,7 +3373,6 @@ ggplot(prop_cells_df, aes(x = prop_cells)) +
   geom_vline(aes(xintercept = quantile(prop_cells, 0.75)), color = "green", linetype = "dashed", linewidth = 1) +
   scale_x_continuous(limits = c(0, 1), expand = c(0, 0.03)) +
   labs(
-    title = "Distribution of the proportion of total cells in each DE nbhd",
     x = "Proportion across all cells",
     y = "Count of DE genes"
   )
@@ -3397,7 +3414,7 @@ tibble(umap = umap) %>%
       data = neighborhood_coordinates, breaks = 0.5, 
       contour_var = "ndensity", color = "black"
     ) +
-    labs(title = paste0("DE map for ", sel_gene))
+    labs(title = paste0("DE map for ", sel_gene), x = "UMAP 1", y = "UMAP 2")
 ```
 ```{r lemur-viz-min-DE-Fig, echo=FALSE, eval=TRUE, fig.cap = paste0("Visualization of Lemur DE gene ", "GLRX", " on Harmony-based UMAP plot, with neighborhood boundary overlaid.")}
 knitr::include_graphics('figures/lemur-viz-min-DE-1.png', auto_pdf = FALSE)
@@ -3558,7 +3575,7 @@ A total of 4057 genes were found DE in at least one neighborhood, which is fewer
 
 MiloDE provides a tool to visualize node-wise attributes on the neighborhood graph. 
 We can use it to visualize the number of DE genes per neighborhood with our own adjusted p-values.
-```{r milode-n-de, echo = TRUE, fig.show='hide', eval = evalPlotCode, dev='png'}
+```{r milode-n-de, echo = TRUE, fig.show='hide', eval = evalPlotCode, dev='png', message=FALSE}
 require(ggraph)
 require(ggpubr)
 
@@ -3578,7 +3595,7 @@ We clearly see that some neighborhoods have a much higher number of DE genes tha
 
 We can also visualize the adjusted p-values and log-fold changes for a specific gene across neighborhoods.
 We will use the same gene used with Lemur example for comparison.
-```{r milode-sel-gene, echo = TRUE, fig.show='hide', eval = evalPlotCode, dev='png', fig.width=figWidth}
+```{r milode-sel-gene, echo = TRUE, fig.show='hide', eval = evalPlotCode, dev='png', fig.width=figWidth, message=FALSE}
 stat_de_magnitude$sel_gene_logadjpval <- -log10(assay(de_stat, "pval_corrected_across_genes")[sel_gene, ])
 stat_de_magnitude$sel_gene_lfc <- assay(de_stat, "logFC")[sel_gene, ]
 
@@ -3735,7 +3752,7 @@ All authors were supported by NIH grant R01GM144493 for this work. E.P. is a Bio
 
 # Acknowledgments
 
-*AI Acknowledgement:* AI tools (Microsoft AI agent, Codex, ChatGPT, Claude) were used in this work for debugging, proofreading, generation of some plotting commands, and creation of the zenobo and git repositories that accompany this work. 
+*AI Acknowledgement:* AI tools (Microsoft AI agent, Codex, ChatGPT, Claude) were used in this work for debugging, proofreading, generation of some plotting commands, and creation of the Zenodo and git repositories that accompany this work. 
 
 
 ```{r tab-intermediate-files, echo=FALSE, eval=TRUE}
@@ -3822,7 +3839,7 @@ kableExtra::kbl(
   format = "latex",
   escape = FALSE,
   booktabs = TRUE,
-  caption = "Intermediate results provided in the shared folder and read in the default loadIntermediate mode."
+  caption = "Intermediate results provided in the shared folder and read in the default {\\ttfamily loadIntermediate} mode."
 ) %>%
   kableExtra::kable_styling(
     full_width = FALSE,
