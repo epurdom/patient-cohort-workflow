@@ -42,7 +42,7 @@ In addition, modern studies often involve hundreds of samples and millions of ce
 
 ## Operation
 
-This workflow is based on R and Bioconductor, and requires a R$\geq 4.6.0$. scRNA-seq datasets collected on cohorts of patients tend to be large, and many steps of the workflow are correspondingly time-consuming (see the timing tables at the end of the document). To make the workflow easier for interactive exploration, we provide intermediate results that can be loaded to skip the longest computations. These can be downloaded from Zenodo at [https://doi.org/10.5281/zenodo.25509133](https://doi.org/10.5281/zenodo.25509133). The R Markdown source is available on GitHub at [https://github.com/epurdom/patient-cohort-workflow](https://github.com/epurdom/patient-cohort-workflow). 
+This workflow is based on R and Bioconductor, and requires a R$\geq 4.6.0$. scRNA-seq datasets collected on cohorts of patients tend to be large, and many steps of the workflow are correspondingly time-consuming (see the timing tables at the end of the document). To make the workflow easier for interactive exploration, we provide intermediate results that can be loaded to skip the longest computations. These can be downloaded from Zenodo at [https://doi.org/10.5281/zenodo.25538714](https://doi.org/10.5281/zenodo.25538714). The R Markdown source is available on GitHub at [https://github.com/epurdom/patient-cohort-workflow](https://github.com/epurdom/patient-cohort-workflow). 
 
 In this section, we describe the setup that is needed to be able to run the code presented here.  This section can be skipped by users primarily interested in reading through the text. 
 
@@ -702,6 +702,7 @@ cell_panel <- (p1 | p2 | p3) + plot_layout(guides = "collect") & theme(legend.po
 We can plot boxplots of these values, with the individual samples as individual points. We separate them by disease state and Processing Cohort, to see systematic differences.
 
 ```{r qc-plots-sample, fig.show='hide', eval=evalPlotCode, dev='pdf',fig.width=1.5*figWidth, fig.height=figHeight}
+set.seed(123)
 #---
 # Boxplots of sample-level QC measures
 #---
@@ -1292,10 +1293,38 @@ p_mds_all
 
 
 
-```{r gloscope-mds-Fig, echo=FALSE, eval=TRUE, out.width="49%",  fig.show='hold', fig.align='default', fig.cap = 'GloScope representation applied to the SLE dataset of 336 samples with four different sequencing sites. \\protect\\subref{fig:gloscope-mds-Fig-1} A heatmap of the full set of pairwise divergences. \\protect\\subref{fig:gloscope-mds-Fig-2} A plot of the first two  MDS dimensions of the divergence matrix. Each point represents a sample; each point has been color coded by the disease condition of the sample (flare, managed, normal, and treated) and the plotting symbol shows the Processing Cohort (the batch) the sample came from. The fourth sequencing site shows further separation into three subbatches 4.1, 4.2, and 4.3.',fig.subcap=c("Full GloScope Divergences","2-dim MDS Plot")}
-knitr::include_graphics(c('figures/gloscope-dist-mat-1.pdf','figures/gloscope-mds-1-subbatch.pdf'),auto_pdf = FALSE )
+```{r gloscope-mds-subbatch, eval=evalPlotCode, echo=FALSE, fig.show='hide', dev="pdf", fig.width=1.35*figWidth}
+# Hidden: the MDS plot from the gloscope-mds chunk with boxes around the
+# Batch 4 subbatches. The boxes meet at the cut points on MDS Dimension 1,
+# which must match those in the id-subbatches chunk below.
+subbatch_cuts <- c(-21, -8)
+subbatch_boxes <- mds_all$mds %>%
+  filter(as.numeric(as.character(Processing_Cohort)) == 4) %>%
+  mutate(Batch_Group = case_when(
+    Coordinate1 < subbatch_cuts[1] ~ "4.1",
+    Coordinate1 < subbatch_cuts[2] ~ "4.2",
+    TRUE ~ "4.3"
+  )) %>%
+  group_by(Batch_Group) %>%
+  summarize(xmin = min(Coordinate1) - 1, xmax = max(Coordinate1) + 1,
+            ymin = min(Coordinate2) - 1, ymax = max(Coordinate2) + 1,
+            .groups = "drop") %>%
+  mutate(xmin = c(xmin[1], subbatch_cuts),
+         xmax = c(subbatch_cuts, xmax[3]))
+p_mds_all +
+  geom_rect(data = subbatch_boxes,
+            aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+            inherit.aes = FALSE, fill = NA, color = "grey20", linewidth = 0.6) +
+  geom_text(data = subbatch_boxes,
+            aes(x = (xmin + xmax) / 2, y = ymax, label = Batch_Group),
+            inherit.aes = FALSE, vjust = -0.4, size = 3.5, fontface = "bold",
+            color = "grey20")
 ```
-The MDS plot reveals both strong differences between Processing Cohorts and a clear grouping of samples with the same disease phenotype within each sequencing site. We also see that the samples in Batch 4 further break down into different groupings of samples, which we have circled and labeled 4.1, 4.2, and 4.3. These do not correspond to any specific metadata available with the data, but show clear separation in the GloScope (we do not have access to how the original samples were pooled into the 23 groups described in the paper, so it is possible these effects could be correlated with those groupings). We can also clearly see that while Batch 1 also seems separated from the other batches, it only consists of normal samples and is close to the normal samples in Batches 2 and 3, making it unclear whether this is actually a technical or biological replicate.   More generally, we see in the MDS plot that within batches, there seems to be a shared gradient of differences between the managed and normal samples. 
+
+```{r gloscope-mds-Fig, echo=FALSE, eval=TRUE, out.width="49%",  fig.show='hold', fig.align='default', fig.cap = 'GloScope representation applied to the SLE dataset of 336 samples with four different sequencing sites. \\protect\\subref{fig:gloscope-mds-Fig-1} A heatmap of the full set of pairwise divergences. \\protect\\subref{fig:gloscope-mds-Fig-2} A plot of the first two  MDS dimensions of the divergence matrix. Each point represents a sample; each point has been color coded by the disease condition of the sample (flare, managed, normal, and treated) and the plotting symbol shows the Processing Cohort (the batch) the sample came from. The fourth sequencing site shows further separation into three subbatches 4.1, 4.2, and 4.3.',fig.subcap=c("Full GloScope Divergences","2-dim MDS Plot")}
+knitr::include_graphics(c('figures/gloscope-dist-mat-1.pdf','figures/gloscope-mds-subbatch-1.pdf'),auto_pdf = FALSE )
+```
+The MDS plot reveals both strong differences between Processing Cohorts and a clear grouping of samples with the same disease phenotype within each sequencing site. We also see that the samples in Batch 4 further break down into different groupings of samples, which we have boxed and labeled 4.1, 4.2, and 4.3. These do not correspond to any specific metadata available with the data, but show clear separation in the GloScope (we do not have access to how the original samples were pooled into the 23 groups described in the paper, so it is possible these effects could be correlated with those groupings). We can also clearly see that while Batch 1 also seems separated from the other batches, it only consists of normal samples and is close to the normal samples in Batches 2 and 3, making it unclear whether this is actually a technical or biological replicate.   More generally, we see in the MDS plot that within batches, there seems to be a shared gradient of differences between the managed and normal samples. 
 
 If we focus on just the samples in these subbatches, we can use some of the earlier investigative visualization tools to understand more about how these groups' samples are different. These include UMAPs and compositional plots sorted by batch, including the new subbatches we identified.  
 
@@ -1332,9 +1361,9 @@ mds_merged <- mds_merged %>%
     Processing_Cohort_num == 1 ~ "1.0",
     Processing_Cohort_num == 2 ~ "2.0",
     Processing_Cohort_num == 3 ~ "3.0",
-    Processing_Cohort_num == 4 & Coordinate1 < -25 ~ "4.1",
-    Processing_Cohort_num == 4 & Coordinate1 >= -25 & Coordinate1 < -10 ~ "4.2",
-    Processing_Cohort_num == 4 & Coordinate1 >= -10 ~ "4.3",
+    Processing_Cohort_num == 4 & Coordinate1 < -21 ~ "4.1",
+    Processing_Cohort_num == 4 & Coordinate1 >= -21 & Coordinate1 < -8 ~ "4.2",
+    Processing_Cohort_num == 4 & Coordinate1 >= -8 ~ "4.3",
     TRUE ~ NA_character_
   ))
 # Step 1: Get per-sample Batch_Group mapping
@@ -3675,7 +3704,7 @@ Large cohort scRNA-seq studies introduce challenges beyond traditional cell-leve
 
 1. *Source Code:*  https://github.com/epurdom/patient-cohort-workflow
 
-2. *Intermediate Data Results:* https://doi.org/10.5281/zenodo.25509133
+2. *Intermediate Data Results:* https://doi.org/10.5281/zenodo.25538714
 
 # Data availability
 
