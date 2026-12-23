@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it using the information below."
+type: software
+title: 'Code to accompany "Analysis of scRNA-seq Data from Patient Cohorts"'
+version: 1.0.0
+authors:
+  - given-names: Keying
+    family-names: Kuang
+    affiliation: "Division of Biostatistics, School of Public Health, UC Berkeley"
+  - given-names: Lucas
+    family-names: Etourneau
+    affiliation: "Department of Statistics, UC Berkeley"
+  - given-names: Elizabeth
+    family-names: Purdom
+    affiliation: "Department of Statistics, UC Berkeley"
+    orcid: "https://orcid.org/0000-0001-9455-7990"
+license: CC-BY-4.0
+repository-code: "https://github.com/epurdom/patient-cohort-workflow"
+keywords:
+  - scRNA-seq
+  - sample-level analysis
+  - batch effect
+  - clustering
+  - workflow

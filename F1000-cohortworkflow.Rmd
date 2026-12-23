@@ -3723,6 +3723,8 @@ Large cohort scRNA-seq studies introduce challenges beyond traditional cell-leve
 
 2. *Intermediate Data Results:* https://doi.org/10.5281/zenodo.25538714
 
+3. *License:* [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
+
 # Data availability
 
 CELLxGENE. Single-cell RNA-seq reveals cell type--specific molecular and
@@ -3748,11 +3750,11 @@ No competing interests were disclosed.
 
 # Grant information
 
-All authors were supported in this work by NIH grant R01GM144493 (awarded to E.P.) . E.P. is a Biohub San Francisco Investigator.
+All authors were supported in this work by NIH grant R01GM144493 (awarded to E.P.). E.P. is a Biohub San Francisco Investigator.
 
 # Acknowledgments
 
-*AI Acknowledgement:* AI tools (Microsoft AI agent, Codex, ChatGPT, Claude Opus 5.5 and 5.6) were used in this work for debugging, proofreading, generation of some plotting commands, and creation of the Zenodo and git repositories that accompany this work. 
+*AI Acknowledgement:* AI tools (MAI-Code-1-Flash, Codex GPT-5.3-Codex, ChatGPT-5 through ChatGPT-5.4, Claude Opus 5.5 and 5.6) were used in this work for debugging, proofreading, generation of some plotting commands, and creation of the Zenodo and git repositories that accompany this work. 
 
 
 ```{r tab-intermediate-files, echo=FALSE, eval=TRUE}
